@@ -93,27 +93,12 @@ void setup() {
 		// Serial.println("Failed to add peer");
 		return;
 	}
-
-
-	// mpuConnect();
 	// Serial.println("Ready.");
 }
 
 void loop() {
-	// Serial.println("work?.");
-	// analogWrite(4, 50);
-	// analogWrite(5, 1);
-	// // delay(500);
-	// val = analogRead(2);
-	// // if ((val) < 4095) {
-	// 	Serial.println(val);
-	// // }
-
-	// testData.msg_char[0] = ' ';
 	testData.msg_char_ = 0;
 	testData.print_msg = 0;
-	// digitalWrite(8, LOW);
-	
 
 	digitalWrite(1, HIGH);
 
@@ -131,6 +116,23 @@ void loop() {
 	}
 	digitalWrite(1, LOW);
 
+	digitalWrite(2, HIGH);
+
+	if (digitalRead(4) == HIGH) {
+		testData.print_msg = 1;
+		// testData.msg_char[0] = '1';
+		testData.msg_char_ = 2;
+		testData.modifier = 2;
+	}
+	if (digitalRead(5) == HIGH) {
+		testData.print_msg = 1;
+		// testData.msg_char[0] = '2';
+		testData.msg_char_ = 2;
+		testData.modifier = 0;
+	}
+	digitalWrite(2, LOW);
+
+
 	// digitalWrite(2, HIGH);
 
 	// if (digitalRead(4) == HIGH) {
@@ -145,19 +147,6 @@ void loop() {
 	// }
 	// digitalWrite(2, LOW);
 
-	// analogRead(Pin_10);
-	// Serial.println(" V");
-	// if (val%2 == 0) {
-	// 	testData.a[0] = 'b';1
-		
-	// } else {
-	// 	testData.a[0] = 'a';
-	// }
-	// val++;
-	
-	// Serial.printf("\nSending status: ");
-	// Serial.printf("%i and msg: ", testData.print_msg);
-	// Serial.println(testData.msg_char[0]);
 	esp_err_t result = esp_now_send(0, (uint8_t *) &testData, sizeof(struct_message));
 	
 	delay(100);
