@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <esp_now.h>
 
+#include "inputs.hpp"
 
 // #include <Wire.h>
 // #include <driver/adc.h> 
@@ -25,10 +26,19 @@ uint8_t broadcastAddress[] = {0xcc, 0xba, 0x97, 0x12, 0x08, 0x1c}; //
 #define a_pin 10
 // #define Pin_8 9
 
-typedef struct struct_message {
-  int msg_char_;
-  int print_msg;
+uint8_t input_pins[4] = {4,5,6,7};
+uint8_t output_pins[3] = {1,2,42};
+
+typedef struct struct_msg_char {
+  uint16_t msg_char_;
   int modifier;
+} struct_msg_char;
+
+typedef struct struct_message {
+  int print_msg;
+  struct_msg_char msg[2];
+//   uint16_t msg_char_;
+  int msg_count;
 } struct_message;
 
 struct_message testData;
@@ -48,6 +58,7 @@ void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
 //   digitalWrite(8, LOW);
 }
 int val = 0;
+// int msg_count=0;
 
 void setup() {
 	// Serial.begin(115200);
@@ -56,17 +67,19 @@ void setup() {
 	// Wire.setClock(400000);
 	
 	// pinMode(Power_pin, OUTPUT);
-
-	pinMode(5, INPUT_PULLDOWN);
-	pinMode(4, INPUT_PULLDOWN); 
+	for (int i = 0; i < sizeof(input_pins)/sizeof(input_pins[0]); i++) {
+		pinMode(input_pins[i], INPUT_PULLDOWN);
+	}
+	 
 	// pinMode(2,INPUT_PULLDOWN);
 
-	pinMode(1, OUTPUT);
-	pinMode(2, OUTPUT);
+	for (int i = 0; i < sizeof(output_pins)/sizeof(output_pins[0]); i++) {
+		pinMode(output_pins[i], OUTPUT);
+	}
 	// pinMode(4, OUTPUT); 
 	// pinMode(b_pin, OUTPUT);
-	digitalWrite(8, LOW);
-	pinMode(8, OUTPUT);
+	// digitalWrite(8, LOW);
+	// pinMode(8, OUTPUT);
 
 	// while (!Serial) {
 	// 	delay(10);
@@ -97,40 +110,59 @@ void setup() {
 }
 
 void loop() {
-	testData.msg_char_ = 0;
+	testData.msg_count = 0;
+	// testData.msg_char_ = 0;
 	testData.print_msg = 0;
 
-	digitalWrite(1, HIGH);
+	// digitalWrite(1, HIGH);
 
-	if (digitalRead(4) == HIGH) {
-		testData.print_msg = 1;
-		// testData.msg_char[0] = '1';
-		testData.msg_char_ = 1;
-		testData.modifier = 2;
-	}
-	if (digitalRead(5) == HIGH) {
-		testData.print_msg = 1;
-		// testData.msg_char[0] = '2';
-		testData.msg_char_ = 1;
-		testData.modifier = 0;
-	}
-	digitalWrite(1, LOW);
+	// if (digitalRead(4) == HIGH) {
+	// 	testData.print_msg = 1;
+	// 	// testData.msg_char[0] = '1';
+	// 	testData.msg[0].msg_char_ = 1;
+	// 	testData.modifier = 2;
+		
+	// }
+	// if (digitalRead(5) == HIGH) {
+	// 	testData.print_msg = 1;
+	// 	// testData.msg_char[0] = '2';
+	// 	testData.msg[0].msg_char_ = 1;
+	// 	testData.modifier = 0;
+	// }
+	// digitalWrite(1, LOW);
 
-	digitalWrite(2, HIGH);
+	// digitalWrite(2, HIGH);
 
-	if (digitalRead(4) == HIGH) {
-		testData.print_msg = 1;
-		// testData.msg_char[0] = '1';
-		testData.msg_char_ = 2;
-		testData.modifier = 2;
+	// if (digitalRead(4) == HIGH) {
+	// 	testData.print_msg = 1;
+	// 	// testData.msg_char[0] = '1';
+	// 	testData.msg[0].msg_char_ = 2;
+	// 	testData.modifier = 2;
+	// }
+	// if (digitalRead(5) == HIGH) {
+	// 	testData.print_msg = 1;
+	// 	// testData.msg_char[0] = '2';
+	// 	testData.msg[0].msg_char_ = 2;
+	// 	testData.modifier = 0;
+	// }
+	// digitalWrite(2, LOW);
+
+	for (int i = 0; i < sizeof(output_pins)/sizeof(output_pins[0]); i++) {
+	// for (int num : output_pins)
+		digitalWrite(output_pins[i], HIGH);
+		for (int j = 0; j < sizeof(input_pins)/sizeof(input_pins[0]); j++) {
+			if (digitalRead(input_pins[j]) == HIGH && testData.msg_count<2) {
+				testData.print_msg = 1;
+				// testData.msg_char[0] = '1';
+				testData.msg[testData.msg_count].msg_char_ = keys[i][j]; // how to detect
+				testData.msg[testData.msg_count].modifier = 0;
+				// testData.msg_char_ = keys[i][j]; // how to detect
+				testData.msg_count++;
+			}
+		}
+		digitalWrite(output_pins[i], LOW);
 	}
-	if (digitalRead(5) == HIGH) {
-		testData.print_msg = 1;
-		// testData.msg_char[0] = '2';
-		testData.msg_char_ = 2;
-		testData.modifier = 0;
-	}
-	digitalWrite(2, LOW);
+	
 
 
 	// digitalWrite(2, HIGH);
@@ -149,5 +181,5 @@ void loop() {
 
 	esp_err_t result = esp_now_send(0, (uint8_t *) &testData, sizeof(struct_message));
 	
-	delay(100);
+	delay(10);
 }

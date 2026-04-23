@@ -20,20 +20,31 @@ USBHIDKeyboard Keyboard;
 
 // Structure example to receive data
 // Must match the sender structure
+typedef struct struct_msg_char {
+  uint16_t msg_char_;
+  int modifier;
+} struct_msg_char;
+
 typedef struct struct_message {
-    // char msg_char[1];
-    int msg_char_;
-    int print_msg;
-    int modifier;
+  int print_msg;
+  struct_msg_char msg[2];
+  // uint16_t msg_char_;
+  int msg_count;
 } struct_message;
 
 // Create a struct_message called myData
 struct_message myData;
 
 // char recData;
-int recData;
+uint16_t recData;
 int newData;
 int dataModifier;
+
+int old_msg_count;
+uint16_t old_msg_char[2];
+
+bool release_old = true;
+bool press_new = true;
 // void out(char simbol);
 // static void
 // usbEventCallback(void*            arg,
@@ -90,9 +101,9 @@ void OnDataRecv(const uint8_t * mac, const uint8_t *incomingData, int len) {
 
   // Keyboard.press(myData.a[0]);
   // recData = myData.msg_char[0];
-  recData = myData.msg_char_;
+  // recData = myData.msg_char_;
   newData = myData.print_msg;
-  dataModifier = myData.modifier;
+  // dataModifier = myData.modifier;
   // Serial.println(myData.b);
   // Serial.println();
 }
@@ -143,27 +154,66 @@ void setup() {
  
 void loop() {
   
-  if (newData == 1) {
-    if (dataModifier == 2) {
-      // recData = KEY_KP_ENTER;
-      if (recData == 1) {
-        Keyboard.press(KEY_KP_ENTER);
-        delay(5);
-        Keyboard.release(KEY_KP_ENTER);
-      } else if (recData == 2) {
-        Keyboard.press(KEY_KP_PLUS);
-        delay(5);
-        Keyboard.release(KEY_KP_PLUS);
-      }
+  // if (newData == 1) {
+  //   if (dataModifier == 2) {
+  //     // recData = KEY_KP_ENTER;
+  //     if (recData == 1) {
+  //       Keyboard.press(KEY_KP_ENTER);
+  //       delay(5);
+  //       Keyboard.release(KEY_KP_ENTER);
+  //     } else if (recData == 2) {
+  //       Keyboard.press(KEY_KP_PLUS);
+  //       delay(5);
+  //       Keyboard.release(KEY_KP_PLUS);
+  //     }
       
-    } else if (dataModifier == 0) {
-      Keyboard.press('0'+recData);
-      delay(5);
-      Keyboard.release('0'+recData);
-    }
+  //   } else if (dataModifier == 0) {
+  //     Keyboard.press('0'+recData);
+  //     delay(5);
+  //     Keyboard.release('0'+recData);
+  //   }
     
-  }
+  // }
+  // Serial.println(newData);
+
+  if (true) {
+    for (int i = 0; i < old_msg_count; i++) {
+      release_old = true;
+      for (int j = 0; j < myData.msg_count; j++) {
+        if (myData.msg[j].msg_char_ == old_msg_char[i]) {
+        // if (myData.msg_char_ == old_msg_char[i]) {
+          release_old = false;
+          break;
+        }
+      }
+      if (release_old) {
+        Keyboard.release(old_msg_char[i]);
+      }
+    }
+    for (int i = 0; i < myData.msg_count; i++) {
+      press_new = true;
+      for (int j = 0; j < old_msg_count; j++) {
+        if (myData.msg[i].msg_char_ == old_msg_char[j]) {
+        // if (myData.msg_char_ == old_msg_char[i]) {
+          press_new = false;
+          break;
+        }
+      }
+      if (press_new) {
+        // Keyboard.press(myData.msg_char_);
+        Keyboard.press(myData.msg[i].msg_char_);
+      }
+    }
+  } 
+  // else if (newData == 0) {
+  //   Keyboard.releaseAll();
+  // }
   
+  old_msg_count = myData.msg_count;
+  for (int i = 0; i < myData.msg_count; i++) {
+    old_msg_char[i] = myData.msg[i].msg_char_;
+    // old_msg_char[i] = myData.msg_char_;
+  }
 
   newData = 0;
   delay(10);
